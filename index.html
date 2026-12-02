@@ -935,7 +935,7 @@ html[data-theme=light] .spgauge i.mg.on{background:#e5303a}
 .dmtabs{display:none}
 /* phone: four Pokémon at a glance (2 × 2), the result, then one Pokémon's moves picked by tab */
 @media (max-width:759px){
-  .dhero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ha ha" "a1 b1" "a2 b2" "c c" "t t" "mv mv";gap:8px;padding:8px}
+  .dhero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ha ha" "bn bn" "a1 b1" "a2 b2" "sg sg" "c c" "t t" "mv mv";gap:8px;padding:8px}
   .dhside,.dhrow{display:contents}
   .dhside-a>.dhhead{grid-area:ha}.dhside-b>.dhhead{display:none}
   .dhmon-a1{grid-area:a1}.dhmon-a2{grid-area:a2}.dhmon-b1{grid-area:b1}.dhmon-b2{grid-area:b2}
@@ -997,6 +997,13 @@ button.dhmchip:disabled{cursor:default}
   .sbench .dbench-mons{order:0;flex:0 1 auto;flex-wrap:nowrap}
   .sbench .sbtgt{margin-right:0}
   .sbench .dbench-m{width:40px;height:40px}.sbench .dbench-m img,.sbench .dbench-m .mimg{width:34px;height:34px}
+}
+
+@media (max-width:759px){
+  .dhero .dhcenter{display:contents}
+  .dhcenter>.dbench{grid-area:bn}
+  .dhcenter>.dviewseg{grid-area:sg}
+  .dhcenter>.dhres{grid-area:c}
 }
 
 #app{padding-top:env(safe-area-inset-top)}</style></head>
