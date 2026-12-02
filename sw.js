@@ -1,7 +1,7 @@
 // 공책 포켓몬 service worker: keeps the app shell available offline.
 // Battle data is stored by the app itself (IndexedDB), so API calls are not cached here.
-const CACHE = 'pchamp-shell-v86';
-const SPRITES = 'pchamp-sprites-v1';
+const CACHE = 'pchamp-shell-v88';
+const SPRITES = 'pchamp-sprites-v2'; // v1 could hold broken (404) pictures saved as opaque responses
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== SPRITES).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -19,7 +19,8 @@ self.addEventListener('fetch', e => {
   }
   // sprites: keep every picture once seen, so it also shows offline
   if ((url.hostname === 'raw.githubusercontent.com' && url.pathname.startsWith('/PokeAPI/sprites/')) || (url.hostname === 'play.pokemonshowdown.com' && url.pathname.startsWith('/sprites/'))) {
-    e.respondWith(caches.open(SPRITES).then(ca => ca.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok || r.type === 'opaque') ca.put(e.request, r.clone()); return r; }))));
+    // fetch with CORS so a missing picture (404) is seen as missing and never kept; only real pictures are cached
+    e.respondWith(caches.open(SPRITES).then(ca => ca.match(e.request.url).then(hit => hit || fetch(e.request.url, { mode: 'cors' }).then(r => { if (r.ok) ca.put(e.request.url, r.clone()); return r; }, () => fetch(e.request)))));
     return;
   }
   if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
